@@ -1,0 +1,219 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Browse Dogs">
+<style>
+.browse-hero{padding:110px 24px 56px;background:linear-gradient(150deg,#FFF8F6,#FFF3F0);text-align:center}
+.browse-hero h1{font-size:clamp(2rem,4vw,3rem);font-weight:800;letter-spacing:-.04em;margin-bottom:12px}
+.browse-hero h1 em{font-style:normal;color:var(--coral)}
+.browse-hero p{color:var(--gray);font-size:1rem;max-width:480px;margin:0 auto 32px}
+.filter-bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.fchip{background:#fff;border:1.5px solid var(--gray-light);border-radius:100px;padding:8px 18px;font-size:.82rem;font-weight:600;color:var(--gray);cursor:pointer;transition:all .2s;font-family:var(--font)}
+.fchip:hover,.fchip.active{background:var(--coral);border-color:var(--coral);color:#fff}
+
+:root{--cw:340px}
+.swipe-section{padding:56px 24px 80px;background:var(--bg)}
+.swipe-inner{max-width:480px;margin:0 auto;text-align:center}
+.swipe-inner h2{font-size:1.2rem;font-weight:700;color:var(--navy);margin-bottom:32px}
+.card-stack{position:relative;width:var(--cw);height:calc(var(--cw)*1.38);margin:0 auto}
+.swipe-card{position:absolute;top:0;left:0;width:var(--cw);height:calc(var(--cw)*1.38);background:#fff;border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow-xl);cursor:grab;user-select:none;will-change:transform}
+.swipe-card.is-top{z-index:10}
+.swipe-card.behind-1{z-index:9;transform:translateY(10px) scale(.97);pointer-events:none}
+.swipe-card.behind-2{z-index:8;transform:translateY(20px) scale(.94);pointer-events:none}
+@keyframes flyRight{to{transform:translateX(140%) rotate(28deg);opacity:0}}
+@keyframes flyLeft{to{transform:translateX(-140%) rotate(-28deg);opacity:0}}
+.fly-right{animation:flyRight .4s ease-in forwards}
+.fly-left{animation:flyLeft .4s ease-in forwards}
+.sc-img{width:100%;height:calc(var(--cw)*.78);object-fit:cover;pointer-events:none}
+.sc-compat{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-radius:100px;padding:6px 13px;font-size:.72rem;font-weight:700;color:var(--coral);z-index:2}
+.sc-energy-tag{position:absolute;top:14px;left:14px;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-radius:100px;padding:6px 13px;font-size:.7rem;font-weight:600;color:var(--navy);z-index:2}
+.sc-body{padding:18px 20px}
+.sc-verified{font-size:.7rem;color:var(--green);font-weight:600;margin-bottom:8px}
+.sc-name{font-size:1.15rem;font-weight:800;color:var(--navy)}
+.sc-meta{font-size:.8rem;color:var(--gray);margin-bottom:6px}
+.sc-dist{font-size:.76rem;color:var(--coral);font-weight:600;margin-bottom:10px}
+.sc-badges{display:flex;flex-wrap:wrap;gap:5px}
+.sc-badge{font-size:.68rem;font-weight:600;padding:3px 9px;border-radius:100px;background:var(--coral-pale);color:var(--coral)}
+.sc-overlay{position:absolute;inset:0;border-radius:var(--r-lg);display:flex;align-items:flex-start;padding:24px;pointer-events:none;opacity:0;transition:opacity .15s;z-index:5}
+.sc-overlay-like{border:4px solid #22c55e;background:rgba(34,197,94,.06)}
+.sc-overlay-nope{border:4px solid #ef4444;background:rgba(239,68,68,.06);justify-content:flex-end}
+.ol-label{font-size:1.5rem;font-weight:800;letter-spacing:.06em;border:3px solid currentColor;padding:5px 14px;border-radius:8px;transform:rotate(-15deg)}
+.ol-like{color:#22c55e}.ol-nope{color:#ef4444;transform:rotate(15deg)}
+
+.swipe-hint{display:flex;justify-content:space-between;width:var(--cw);margin:0 auto 14px;padding:0 4px}
+.hint-left,.hint-right{font-size:.78rem;font-weight:700;letter-spacing:.04em;display:flex;align-items:center;gap:5px;opacity:.45;animation:hintPulse 2.2s ease-in-out infinite}
+.hint-left{color:#ef4444}
+.hint-right{color:#22c55e}
+.hint-right{animation-delay:.8s}
+@keyframes hintPulse{0%,100%{opacity:.35;transform:translateX(0)}50%{opacity:.7;transform:translateX(4px)}}
+.hint-left{animation-name:hintPulseLeft}
+@keyframes hintPulseLeft{0%,100%{opacity:.35;transform:translateX(0)}50%{opacity:.7;transform:translateX(-4px)}}
+.swipe-actions{display:flex;justify-content:center;gap:20px;margin-top:24px}
+.sw-btn{width:60px;height:60px;border-radius:50%;border:none;cursor:pointer;font-size:1.5rem;transition:all .2s;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;background:#fff}
+.sw-btn:hover{transform:scale(1.12);box-shadow:var(--shadow-lg)}
+.sw-btn.like:hover{background:#FFF1EF}
+.sw-btn.pass:hover{background:var(--gray-pale)}
+
+.match-toast{position:fixed;top:80px;left:50%;transform:translateX(-50%) translateY(-20px);background:#fff;border-radius:var(--r-lg);padding:20px 28px;box-shadow:var(--shadow-xl);text-align:center;z-index:999;opacity:0;transition:all .4s;pointer-events:none;min-width:280px;border:2px solid var(--coral-pale)}
+.match-toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:all}
+.match-toast h3{font-size:1.3rem;font-weight:800;color:var(--coral);margin-bottom:6px}
+.match-toast p{font-size:.85rem;color:var(--gray);margin-bottom:16px}
+.match-btns{display:flex;gap:8px;justify-content:center}
+.match-btn{padding:10px 20px;border-radius:100px;border:none;cursor:pointer;font-weight:700;font-size:.85rem;font-family:var(--font)}
+.match-btn.primary{background:var(--coral);color:#fff}
+.match-btn.secondary{background:var(--gray-pale);color:var(--navy)}
+
+@media(max-width:480px){
+  :root{--cw:min(320px,calc(100vw-48px))}
+  .browse-hero{padding:90px 16px 40px}
+}
+</style>
+
+<section class="browse-hero">
+  <div class="eyebrow">Browse dogs</div>
+  <h1>Find your dog's<br/><em>perfect match.</em></h1>
+  <p>Swipe through compatible dogs near you — filtered by energy, size, and personality.</p>
+  <div class="filter-bar">
+    <button class="fchip active">All dogs</button>
+    <button class="fchip">High energy</button>
+    <button class="fchip">Small dogs</button>
+    <button class="fchip">Puppy-friendly</button>
+    <button class="fchip">Near me (&lt;2km)</button>
+  </div>
+</section>
+
+<section class="swipe-section">
+  <div class="swipe-inner">
+    <h2>3 dogs near you right now</h2>
+    <div class="swipe-hint">
+      <span class="hint-left">← Pass</span>
+      <span class="hint-right">Like →</span>
+    </div>
+    <div class="card-stack" id="cardStack">
+      <div class="swipe-card behind-2" data-index="2">
+        <div class="sc-energy-tag">🚀 Very High</div><div class="sc-compat">⭐ 85%</div>
+        <img class="sc-img" src="https://images.unsplash.com/photo-1503256207526-0d5523f31059?w=680&h=530&fit=crop&q=80" alt="Cooper"/>
+        <div class="sc-overlay sc-overlay-like"><span class="ol-label ol-like">LIKE</span></div>
+        <div class="sc-overlay sc-overlay-nope"><span class="ol-label ol-nope">NOPE</span></div>
+        <div class="sc-body"><div class="sc-verified">● Verified · Vaccinated</div><div class="sc-name">Cooper <span style="font-weight:500;font-size:.88rem;color:var(--gray)">· Border Collie</span></div><div class="sc-meta">4 yrs · Male</div><div class="sc-dist">📍 3.4 km away</div><div class="sc-badges"><span class="sc-badge">🧠 Smart</span><span class="sc-badge">🏃 Runner</span></div></div>
+      </div>
+      <div class="swipe-card behind-1" data-index="1">
+        <div class="sc-energy-tag">⚡ Medium</div><div class="sc-compat">⭐ 91%</div>
+        <img class="sc-img" src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=680&h=530&fit=crop&q=80" alt="Max"/>
+        <div class="sc-overlay sc-overlay-like"><span class="ol-label ol-like">LIKE</span></div>
+        <div class="sc-overlay sc-overlay-nope"><span class="ol-label ol-nope">NOPE</span></div>
+        <div class="sc-body"><div class="sc-verified">● Verified · Vaccinated</div><div class="sc-name">Max <span style="font-weight:500;font-size:.88rem;color:var(--gray)">· Labrador Mix</span></div><div class="sc-meta">5 yrs · Male</div><div class="sc-dist">📍 0.8 km away</div><div class="sc-badges"><span class="sc-badge">🧸 Gentle</span><span class="sc-badge">🐣 Puppy-friendly</span></div></div>
+      </div>
+      <div class="swipe-card is-top" data-index="0">
+        <div class="sc-energy-tag">🔥 High Energy</div><div class="sc-compat">⭐ 96%</div>
+        <img class="sc-img" src="https://images.unsplash.com/photo-1552053831-71594a27632d?w=680&h=530&fit=crop&q=80" alt="Bella"/>
+        <div class="sc-overlay sc-overlay-like"><span class="ol-label ol-like">LIKE</span></div>
+        <div class="sc-overlay sc-overlay-nope"><span class="ol-label ol-nope">NOPE</span></div>
+        <div class="sc-body"><div class="sc-verified">● Verified · Vaccinated</div><div class="sc-name">Bella <span style="font-weight:500;font-size:.88rem;color:var(--gray)">· Golden Retriever</span></div><div class="sc-meta">3 yrs · Female</div><div class="sc-dist">📍 1.2 km away</div><div class="sc-badges"><span class="sc-badge">🐾 Friendly</span><span class="sc-badge">🏖 Beach Lover</span><span class="sc-badge">🏃 Runner</span></div></div>
+      </div>
+    </div>
+    <div class="swipe-actions">
+      <button class="sw-btn pass" id="btnPass" title="Pass">👎</button>
+      <button class="sw-btn like" id="btnLike" title="Like">❤️</button>
+      <button class="sw-btn super" id="btnSuper" title="Super">⭐</button>
+    </div>
+  </div>
+</section>
+
+<!-- Match toast -->
+<div class="match-toast" id="matchToast">
+  <div style="font-size:2rem;margin-bottom:8px">🎉</div>
+  <h3>It's a Match!</h3>
+  <p id="matchName">You and Bella's owners both liked each other!</p>
+  <div class="match-btns">
+    <button class="match-btn primary" onclick="window.location='/book'">📅 Book a playdate</button>
+    <button class="match-btn secondary" id="dismissMatch">Keep browsing</button>
+  </div>
+</div>
+</Layout>
+
+<script>
+(function(){
+  var stack = document.getElementById('cardStack');
+  var toast = document.getElementById('matchToast');
+  var total = 3, swiped = 0;
+  var dogs = ['Bella','Max','Cooper'];
+
+  function getTop(){ return stack.querySelector('.swipe-card.is-top'); }
+
+  function updateStack(){
+    var cards = stack.querySelectorAll('.swipe-card:not(.fly-right):not(.fly-left)');
+    var classes = ['is-top','behind-1','behind-2'];
+    cards.forEach(function(c,i){ c.className='swipe-card '+(classes[i]||'hidden'); });
+    bindDrag(getTop());
+  }
+
+  function showMatch(dogName){
+    document.getElementById('matchName').textContent = "You and " + dogName + "'s owner both liked each other!";
+    toast.classList.add('show');
+    setTimeout(function(){ toast.classList.remove('show'); }, 6000);
+  }
+
+  function doSwipe(dir){
+    var top = getTop(); if(!top) return;
+    var idx = parseInt(top.dataset.index||'0');
+    top.classList.add(dir==='right'?'fly-right':'fly-left');
+    top.querySelectorAll('.sc-overlay').forEach(function(o){o.style.opacity=0;});
+    if(dir==='right') setTimeout(function(){ showMatch(dogs[idx]||'them'); }, 200);
+    swiped++;
+    setTimeout(function(){
+      top.remove();
+      if(swiped<total) updateStack();
+    },420);
+  }
+
+  function bindDrag(card){
+    if(!card) return;
+    var startX=0,dragging=false,moved=false;
+    var likeOv=card.querySelector('.sc-overlay-like');
+    var nopeOv=card.querySelector('.sc-overlay-nope');
+    function onDown(cx){ startX=cx; dragging=true; moved=false; card.style.transition='none'; }
+    function onMove(cx){
+      if(!dragging) return;
+      var dx=cx-startX;
+      if(Math.abs(dx)<3&&!moved) return;
+      moved=true;
+      card.style.transform='translateX('+dx+'px) rotate('+dx*.06+'deg)';
+      var r=Math.min(Math.abs(dx)/80,1);
+      if(dx>15){likeOv.style.opacity=r;nopeOv.style.opacity=0;}
+      else if(dx<-15){nopeOv.style.opacity=r;likeOv.style.opacity=0;}
+      else{likeOv.style.opacity=0;nopeOv.style.opacity=0;}
+    }
+    function onUp(cx){
+      if(!dragging) return; dragging=false;
+      likeOv.style.opacity=0; nopeOv.style.opacity=0;
+      var dx=cx-startX; card.style.transition='';
+      if(!moved) return;
+      if(dx>80) doSwipe('right');
+      else if(dx<-80) doSwipe('left');
+      else{ card.style.transition='transform .4s cubic-bezier(.175,.885,.32,1.275)'; card.style.transform=''; setTimeout(function(){card.style.transition='';},400); }
+    }
+    card.addEventListener('mousedown',function(e){onDown(e.clientX);});
+    document.addEventListener('mousemove',function(e){onMove(e.clientX);});
+    document.addEventListener('mouseup',function(e){onUp(e.clientX);});
+    card.addEventListener('touchstart',function(e){onDown(e.touches[0].clientX);},{passive:true});
+    card.addEventListener('touchmove',function(e){onMove(e.touches[0].clientX);},{passive:true});
+    card.addEventListener('touchend',function(e){onUp(e.changedTouches[0].clientX);});
+  }
+
+  document.getElementById('btnLike').addEventListener('click',function(){doSwipe('right');});
+  document.getElementById('btnPass').addEventListener('click',function(){doSwipe('left');});
+  document.getElementById('btnSuper').addEventListener('click',function(){doSwipe('right');});
+  document.getElementById('dismissMatch').addEventListener('click',function(){toast.classList.remove('show');});
+
+  // Filter chips
+  document.querySelectorAll('.fchip').forEach(function(chip){
+    chip.addEventListener('click',function(){
+      document.querySelectorAll('.fchip').forEach(function(c){c.classList.remove('active');});
+      this.classList.add('active');
+    });
+  });
+
+  bindDrag(getTop());
+})();
+</script>

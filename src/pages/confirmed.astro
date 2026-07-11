@@ -1,0 +1,46 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Playdate Confirmed!">
+<style>
+.confirmed-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:80px 24px;background:linear-gradient(150deg,#FFF8F6,#FFF3F0)}
+.confirmed-card{background:#fff;border-radius:var(--r-lg);padding:48px 40px;max-width:520px;width:100%;box-shadow:var(--shadow-xl);text-align:center}
+.paw-anim{font-size:4rem;margin-bottom:20px;animation:popIn .6s cubic-bezier(.175,.885,.32,1.275)}
+@keyframes popIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.confirmed-card h1{font-size:2rem;font-weight:800;color:var(--navy);margin-bottom:10px}
+.confirmed-card .sub{color:var(--gray);font-size:.95rem;margin-bottom:32px;line-height:1.7}
+.booking-detail{background:var(--bg);border-radius:var(--r);padding:20px 24px;margin-bottom:28px;text-align:left}
+.bd-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--gray-light);font-size:.88rem}
+.bd-row:last-child{border-bottom:none}
+.bd-label{color:var(--gray)}
+.bd-val{font-weight:600;color:var(--navy)}
+.action-btns{display:flex;flex-direction:column;gap:10px}
+.action-btns .btn{width:100%;justify-content:center}
+.cal-strip{display:flex;justify-content:center;gap:10px;margin-top:20px}
+.cal-btn{display:flex;align-items:center;gap:6px;padding:8px 16px;border-radius:100px;border:1.5px solid var(--gray-light);font-size:.78rem;font-weight:600;cursor:pointer;transition:all .2s;background:#fff;color:var(--navy);font-family:var(--font)}
+.cal-btn:hover{border-color:var(--coral);color:var(--coral)}
+</style>
+
+<div class="confirmed-page">
+  <div class="confirmed-card">
+    <div class="paw-anim">🎉</div>
+    <h1>Playdate confirmed!</h1>
+    <p class="sub">Both you and Sarah M. have been notified. Check your email for the full details and calendar invite.</p>
+    <div class="booking-detail">
+      <div class="bd-row"><span class="bd-label">Dogs</span><span class="bd-val">Bella & Max</span></div>
+      <div class="bd-row"><span class="bd-label">Date</span><span class="bd-val">Saturday, July 19, 2026</span></div>
+      <div class="bd-row"><span class="bd-label">Time</span><span class="bd-val">10:00 AM</span></div>
+      <div class="bd-row"><span class="bd-label">Location</span><span class="bd-val">Riverside Dog Park</span></div>
+      <div class="bd-row"><span class="bd-label">Status</span><span class="bd-val" style="color:var(--green)">✓ Confirmed</span></div>
+    </div>
+    <div class="action-btns">
+      <a href="/browse" class="btn btn-primary btn-lg">Find more matches 🐾</a>
+      <a href="/" class="btn btn-outline">Back to home</a>
+    </div>
+    <div class="cal-strip">
+      <button class="cal-btn">📅 Add to Google Calendar</button>
+      <button class="cal-btn">🍎 Add to Apple Calendar</button>
+    </div>
+  </div>
+</div>
+</Layout>

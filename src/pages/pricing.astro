@@ -1,0 +1,235 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="PawMatch Plus">
+<style>
+.pricing-hero{padding:110px 24px 64px;background:linear-gradient(150deg,#FFF8F6,#FFF3F0);text-align:center}
+.pricing-hero .eyebrow{margin-bottom:12px}
+.pricing-hero h1{font-size:clamp(2rem,4vw,3rem);font-weight:800;letter-spacing:-.04em;margin-bottom:14px}
+.pricing-hero h1 em{font-style:normal;color:var(--coral)}
+.pricing-hero p{color:var(--gray);font-size:1rem;max-width:480px;margin:0 auto}
+
+.toggle-wrap{display:flex;align-items:center;justify-content:center;gap:12px;margin:36px auto 0;font-size:.85rem;font-weight:600;color:var(--gray)}
+.toggle{width:46px;height:26px;border-radius:100px;background:var(--coral);border:none;cursor:pointer;position:relative;transition:background .2s}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}
+.toggle.monthly::after{transform:translateX(0)}
+.toggle.yearly::after{transform:translateX(20px)}
+.save-badge{background:#dcfce7;color:#16a34a;font-size:.7rem;font-weight:700;padding:3px 9px;border-radius:100px}
+
+.plans-section{padding:64px 24px 96px;background:var(--bg)}
+.plans-grid{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+
+.plan-card{background:#fff;border-radius:var(--r-lg);padding:32px 28px;box-shadow:var(--shadow);border:2px solid transparent;position:relative;transition:all .25s}
+.plan-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.plan-card.featured{border-color:var(--coral);box-shadow:0 16px 48px rgba(255,97,84,.18)}
+.plan-badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--coral);color:#fff;font-size:.7rem;font-weight:700;padding:4px 14px;border-radius:100px;white-space:nowrap}
+.plan-name{font-size:1rem;font-weight:700;color:var(--navy);margin-bottom:8px}
+.plan-price{display:flex;align-items:baseline;gap:4px;margin-bottom:6px}
+.plan-price .amount{font-size:2.6rem;font-weight:800;color:var(--navy);letter-spacing:-.04em;line-height:1}
+.plan-price .period{font-size:.82rem;color:var(--gray)}
+.plan-price .old{font-size:.9rem;color:var(--gray);text-decoration:line-through;margin-left:6px}
+.plan-desc{font-size:.82rem;color:var(--gray);line-height:1.6;margin-bottom:24px;min-height:48px}
+.plan-features{list-style:none;margin-bottom:28px;display:flex;flex-direction:column;gap:10px}
+.plan-features li{font-size:.84rem;color:var(--navy);display:flex;align-items:flex-start;gap:9px}
+.plan-features li::before{content:'✓';color:var(--coral);font-weight:700;flex-shrink:0;margin-top:1px}
+.plan-features li.off{color:var(--gray)}
+.plan-features li.off::before{content:'✗';color:var(--gray-light)}
+.plan-btn{width:100%;padding:14px;border-radius:100px;border:none;font-family:var(--font);font-size:.9rem;font-weight:700;cursor:pointer;transition:all .2s}
+.plan-btn.primary{background:var(--coral);color:#fff;box-shadow:0 4px 20px rgba(255,97,84,.3)}
+.plan-btn.primary:hover{background:var(--coral-d);transform:translateY(-2px)}
+.plan-btn.outline{background:transparent;border:1.5px solid var(--gray-light);color:var(--navy)}
+.plan-btn.outline:hover{border-color:var(--coral);color:var(--coral)}
+.plan-loading{opacity:.6;pointer-events:none}
+
+.faq-section{background:#fff;padding:64px 24px 80px}
+.faq-inner{max-width:640px;margin:0 auto}
+.faq-inner h2{font-size:1.7rem;font-weight:800;text-align:center;margin-bottom:40px}
+.faq-item{border-bottom:1px solid var(--gray-light);padding:18px 0}
+.faq-q{font-weight:700;font-size:.92rem;color:var(--navy);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.faq-q::after{content:'+';font-size:1.2rem;color:var(--coral);font-weight:400;flex-shrink:0;transition:transform .2s}
+.faq-item.open .faq-q::after{transform:rotate(45deg)}
+.faq-a{font-size:.85rem;color:var(--gray);line-height:1.7;max-height:0;overflow:hidden;transition:max-height .3s,padding .3s}
+.faq-item.open .faq-a{max-height:200px;padding-top:10px}
+
+.guarantee{background:var(--coral-pale);border-radius:var(--r-lg);padding:28px 32px;display:flex;align-items:center;gap:20px;max-width:640px;margin:40px auto 0;border:1px solid rgba(255,97,84,.14)}
+.guarantee-icon{font-size:2.2rem;flex-shrink:0}
+.guarantee h3{font-size:.95rem;font-weight:700;color:var(--navy);margin-bottom:4px}
+.guarantee p{font-size:.82rem;color:var(--gray);line-height:1.6}
+
+@media(max-width:760px){.plans-grid{grid-template-columns:1fr;max-width:360px}}
+@media(max-width:480px){.pricing-hero{padding:90px 16px 48px}}
+</style>
+
+<section class="pricing-hero">
+  <div class="eyebrow">Pricing</div>
+  <h1>Simple plans for<br/><em>happy dogs.</em></h1>
+  <p>Start free. Upgrade when your dog is ready for more — more matches, more playdates, more friends.</p>
+  <div class="toggle-wrap">
+    <span>Monthly</span>
+    <button class="toggle yearly" id="billingToggle" aria-label="Toggle billing period"></button>
+    <span>Yearly <span class="save-badge">Save 30%</span></span>
+  </div>
+</section>
+
+<section class="plans-section">
+  <div class="plans-grid" id="plansGrid">
+    <!-- Static fallback plans — replaced by API data if available -->
+    <div class="plan-card" data-plan-id="free">
+      <div class="plan-name">Free</div>
+      <div class="plan-price"><span class="amount">$0</span><span class="period">/mo</span></div>
+      <div class="plan-desc">Perfect for getting started. Browse and find matches at your own pace.</div>
+      <ul class="plan-features">
+        <li>5 swipes per day</li>
+        <li>View dog profiles</li>
+        <li>1 active match</li>
+        <li class="off">Unlimited swipes</li>
+        <li class="off">Priority matching</li>
+        <li class="off">Playdate scheduling</li>
+      </ul>
+      <button class="plan-btn outline" onclick="window.location='/signup'">Get started free</button>
+    </div>
+
+    <div class="plan-card featured" data-plan-id="plus">
+      <div class="plan-badge">Most popular</div>
+      <div class="plan-name">PawMatch Plus</div>
+      <div class="plan-price">
+        <span class="amount" data-monthly="9" data-yearly="6">$9</span>
+        <span class="period">/mo</span>
+        <span class="old" id="plusOld" style="display:none">$9</span>
+      </div>
+      <div class="plan-desc">Everything your dog needs to find their perfect playmate.</div>
+      <ul class="plan-features">
+        <li>Unlimited swipes</li>
+        <li>Unlimited matches</li>
+        <li>Playdate scheduling</li>
+        <li>Personality matching</li>
+        <li>Verified badge</li>
+        <li class="off">Concierge matching</li>
+      </ul>
+      <button class="plan-btn primary" id="plusBtn" data-plan="plus">Get PawMatch Plus →</button>
+    </div>
+
+    <div class="plan-card" data-plan-id="pro">
+      <div class="plan-name">Pro Pack</div>
+      <div class="plan-price">
+        <span class="amount" data-monthly="19" data-yearly="13">$19</span>
+        <span class="period">/mo</span>
+        <span class="old" id="proOld" style="display:none">$19</span>
+      </div>
+      <div class="plan-desc">For the social butterfly dogs. Maximum visibility and white-glove service.</div>
+      <ul class="plan-features">
+        <li>Everything in Plus</li>
+        <li>Concierge matching</li>
+        <li>Priority in search</li>
+        <li>Group playdate access</li>
+        <li>Monthly vet check reminder</li>
+        <li>Dedicated support</li>
+      </ul>
+      <button class="plan-btn outline" id="proBtn" data-plan="pro">Get Pro Pack →</button>
+    </div>
+  </div>
+</section>
+
+<section class="faq-section">
+  <div class="faq-inner">
+    <h2>Common questions</h2>
+    <div class="faq-item">
+      <div class="faq-q">Can I cancel anytime?</div>
+      <div class="faq-a">Yes — cancel from your account settings with one click. No questions asked. Your access continues until the end of your billing period.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Is my dog's data safe?</div>
+      <div class="faq-a">All profiles are verified and your location is only shared as a general area (neighborhood-level). You control exactly what other owners can see.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">What payment methods do you accept?</div>
+      <div class="faq-a">All major credit and debit cards, Apple Pay, and Google Pay — processed securely through Wix Payments.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Can I switch plans?</div>
+      <div class="faq-a">Absolutely. Upgrade or downgrade at any time. Upgrades take effect immediately; downgrades apply at your next billing date.</div>
+    </div>
+    <div class="guarantee">
+      <div class="guarantee-icon">🐾</div>
+      <div>
+        <h3>14-day happiness guarantee</h3>
+        <p>If your dog doesn't make a friend in the first 14 days, we'll refund you — no questions asked.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</Layout>
+
+<script>
+(function(){
+  var yearly = true;
+
+  // Billing toggle
+  var toggle = document.getElementById('billingToggle');
+  toggle.addEventListener('click', function(){
+    yearly = !yearly;
+    toggle.className = 'toggle ' + (yearly ? 'yearly' : 'monthly');
+    updatePrices();
+  });
+
+  function updatePrices(){
+    document.querySelectorAll('.plan-price .amount[data-monthly]').forEach(function(el){
+      var m = el.dataset.monthly, y = el.dataset.yearly;
+      el.textContent = '$' + (yearly ? y : m);
+    });
+    var plusOld = document.getElementById('plusOld');
+    var proOld = document.getElementById('proOld');
+    if(plusOld){ plusOld.style.display = yearly ? 'inline' : 'none'; plusOld.textContent = '$9'; }
+    if(proOld){ proOld.style.display = yearly ? 'inline' : 'none'; proOld.textContent = '$19'; }
+  }
+  updatePrices();
+
+  // Load real plans from Wix API and map to cards
+  fetch('/api/plans').then(function(r){ return r.json(); }).then(function(data){
+    if(!data.plans || !data.plans.length) return;
+    // Map first 3 Wix plans to the card buttons by position
+    data.plans.slice(0,3).forEach(function(plan, i){
+      var cards = document.querySelectorAll('.plan-card');
+      if(cards[i]) cards[i].dataset.planId = plan._id;
+      var btns = document.querySelectorAll('[data-plan]');
+      if(btns[i]) btns[i].dataset.planId = plan._id;
+    });
+  }).catch(function(){});
+
+  // Subscribe buttons
+  document.querySelectorAll('[data-plan]').forEach(function(btn){
+    btn.addEventListener('click', async function(){
+      var planId = this.dataset.planId || this.dataset.plan;
+      if(!planId || planId === 'free'){ window.location = '/signup'; return; }
+      this.textContent = 'Loading...';
+      this.classList.add('plan-loading');
+      try {
+        var res = await fetch('/api/subscribe', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ planId, billingCycle: yearly ? 'yearly' : 'monthly' })
+        });
+        var data = await res.json();
+        if(data.error) throw new Error(data.error);
+        // Wix returns a checkout URL or order ID — redirect to Wix checkout
+        if(data.checkoutUrl) window.location = data.checkoutUrl;
+        else window.location = '/signup';
+      } catch(e){
+        alert('Could not start checkout: ' + e.message);
+        this.textContent = this.dataset.plan === 'plus' ? 'Get PawMatch Plus →' : 'Get Pro Pack →';
+        this.classList.remove('plan-loading');
+      }
+    });
+  });
+
+  // FAQ accordion
+  document.querySelectorAll('.faq-q').forEach(function(q){
+    q.addEventListener('click', function(){
+      var item = this.closest('.faq-item');
+      var wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(function(i){ i.classList.remove('open'); });
+      if(!wasOpen) item.classList.add('open');
+    });
+  });
+})();
+</script>

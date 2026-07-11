@@ -1,0 +1,281 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+<Layout title="Book a Playdate">
+<style>
+.book-page{min-height:100vh;padding:100px 24px 80px;background:linear-gradient(150deg,#FFF8F6,#FFF3F0)}
+.book-inner{max-width:760px;margin:0 auto}
+.book-header{margin-bottom:40px}
+.book-header .eyebrow{margin-bottom:8px}
+.book-header h1{font-size:clamp(1.8rem,3.5vw,2.6rem);font-weight:800;letter-spacing:-.04em;margin-bottom:12px}
+.book-header p{color:var(--gray);font-size:.95rem}
+
+.match-banner{background:#fff;border-radius:var(--r-lg);padding:20px 24px;display:flex;align-items:center;gap:16px;margin-bottom:32px;box-shadow:var(--shadow);border:2px solid var(--coral-pale)}
+.match-dogs{display:flex}
+.match-dogs img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:3px solid #fff;margin-left:-10px;box-shadow:var(--shadow-sm)}
+.match-dogs img:first-child{margin-left:0}
+.match-info h3{font-size:1rem;font-weight:700;color:var(--navy);margin-bottom:3px}
+.match-info p{font-size:.8rem;color:var(--gray)}
+.match-badge{margin-left:auto;background:var(--coral-pale);color:var(--coral);font-size:.72rem;font-weight:700;padding:6px 14px;border-radius:100px;white-space:nowrap}
+
+.book-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.book-card{background:#fff;border-radius:var(--r-lg);padding:28px;box-shadow:var(--shadow)}
+.book-card h2{font-size:1rem;font-weight:700;color:var(--navy);margin-bottom:20px;display:flex;align-items:center;gap:8px}
+
+/* Date picker */
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.cal-nav h3{font-size:.9rem;font-weight:700;color:var(--navy)}
+.cal-arrow{background:none;border:1.5px solid var(--gray-light);border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.cal-arrow:hover{border-color:var(--coral);color:var(--coral)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-day-name{font-size:.65rem;font-weight:600;color:var(--gray);padding:4px 0;text-transform:uppercase}
+.cal-day{font-size:.8rem;font-weight:600;padding:6px 4px;border-radius:8px;cursor:pointer;transition:all .2s;color:var(--navy);border:1.5px solid transparent}
+.cal-day:hover{background:var(--coral-pale);color:var(--coral)}
+.cal-day.today{border-color:var(--coral);color:var(--coral)}
+.cal-day.selected{background:var(--coral);color:#fff;border-color:var(--coral)}
+.cal-day.past{color:var(--gray-light);cursor:default;pointer-events:none}
+.cal-day.empty{pointer-events:none}
+
+/* Time slots */
+.slots-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.slot{background:var(--bg);border:1.5px solid var(--gray-light);border-radius:var(--r-sm);padding:10px 14px;font-size:.82rem;font-weight:600;cursor:pointer;transition:all .2s;text-align:center;color:var(--navy)}
+.slot:hover{border-color:var(--coral);background:var(--coral-pale);color:var(--coral)}
+.slot.selected{background:var(--coral);color:#fff;border-color:var(--coral)}
+.slot.taken{background:var(--gray-pale);color:var(--gray-light);cursor:not-allowed;text-decoration:line-through;border-color:transparent}
+
+/* Location */
+.location-list{display:flex;flex-direction:column;gap:8px}
+.loc-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--gray-light);border-radius:var(--r-sm);cursor:pointer;transition:all .2s}
+.loc-item:hover,.loc-item.selected{border-color:var(--coral);background:var(--coral-pale)}
+.loc-ic{font-size:1.3rem}
+.loc-info h4{font-size:.85rem;font-weight:700;color:var(--navy)}
+.loc-info p{font-size:.72rem;color:var(--gray)}
+.loc-dist{margin-left:auto;font-size:.72rem;font-weight:600;color:var(--coral)}
+
+/* Summary */
+.summary-card{background:#fff;border-radius:var(--r-lg);padding:28px;box-shadow:var(--shadow);margin-top:24px}
+.summary-card h2{font-size:1rem;font-weight:700;color:var(--navy);margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.summary-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--gray-light);font-size:.88rem}
+.summary-row:last-of-type{border-bottom:none}
+.summary-label{color:var(--gray)}
+.summary-val{font-weight:600;color:var(--navy)}
+.summary-val.highlight{color:var(--coral)}
+
+.book-cta{margin-top:24px}
+.book-cta .btn{width:100%;justify-content:center;font-size:1rem}
+.book-cta p{font-size:.78rem;color:var(--gray);text-align:center;margin-top:10px}
+
+@media(max-width:640px){
+  .book-grid{grid-template-columns:1fr}
+  .match-badge{display:none}
+}
+</style>
+
+<div class="book-page">
+  <div class="book-inner">
+    <div class="book-header">
+      <div class="eyebrow">Book a playdate</div>
+      <h1>Schedule time with Bella 🐾</h1>
+      <p>Choose a date, time slot, and nearby dog park. Both owners get an instant confirmation.</p>
+    </div>
+
+    <div class="match-banner">
+      <div class="match-dogs">
+        <img src="https://images.unsplash.com/photo-1552053831-71594a27632d?w=128&q=80&auto=format" alt="Bella"/>
+        <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=128&q=80&auto=format" alt="Max"/>
+      </div>
+      <div class="match-info">
+        <h3>Bella & Max — 96% match ⭐</h3>
+        <p>Sarah M. & James K. · Both verified owners</p>
+      </div>
+      <div class="match-badge">✓ Matched</div>
+    </div>
+
+    <div class="book-grid">
+      <!-- Calendar -->
+      <div class="book-card">
+        <h2>📅 Pick a date</h2>
+        <div class="cal-nav">
+          <button class="cal-arrow" id="prevMonth">‹</button>
+          <h3 id="calMonth">July 2026</h3>
+          <button class="cal-arrow" id="nextMonth">›</button>
+        </div>
+        <div class="cal-grid" id="calGrid">
+          <div class="cal-day-name">Su</div><div class="cal-day-name">Mo</div><div class="cal-day-name">Tu</div>
+          <div class="cal-day-name">We</div><div class="cal-day-name">Th</div><div class="cal-day-name">Fr</div><div class="cal-day-name">Sa</div>
+        </div>
+      </div>
+
+      <!-- Time slots -->
+      <div class="book-card">
+        <h2>🕐 Pick a time</h2>
+        <div class="slots-grid">
+          <div class="slot taken">8:00 AM</div>
+          <div class="slot" data-time="9:00 AM">9:00 AM</div>
+          <div class="slot" data-time="10:00 AM">10:00 AM</div>
+          <div class="slot taken">11:00 AM</div>
+          <div class="slot" data-time="2:00 PM">2:00 PM</div>
+          <div class="slot" data-time="3:30 PM">3:30 PM</div>
+          <div class="slot taken">4:00 PM</div>
+          <div class="slot" data-time="5:00 PM">5:00 PM</div>
+        </div>
+        <p style="font-size:.72rem;color:var(--gray);margin-top:12px">Strikethrough = already booked</p>
+      </div>
+    </div>
+
+    <!-- Location -->
+    <div class="book-card" style="margin-top:24px">
+      <h2>📍 Choose a dog park</h2>
+      <div class="location-list">
+        <div class="loc-item selected" data-loc="Riverside Dog Park">
+          <div class="loc-ic">🌳</div>
+          <div class="loc-info"><h4>Riverside Dog Park</h4><p>Off-leash area · Fenced · Water station</p></div>
+          <div class="loc-dist">0.8 km</div>
+        </div>
+        <div class="loc-item" data-loc="Central Park Off-Leash Zone">
+          <div class="loc-ic">🏞️</div>
+          <div class="loc-info"><h4>Central Park Off-Leash Zone</h4><p>Large open field · No fence</p></div>
+          <div class="loc-dist">1.4 km</div>
+        </div>
+        <div class="loc-item" data-loc="Greenway Bark Park">
+          <div class="loc-ic">🐾</div>
+          <div class="loc-info"><h4>Greenway Bark Park</h4><p>Small dog section · Agility equipment</p></div>
+          <div class="loc-dist">2.1 km</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="summary-card">
+      <h2>✅ Booking summary</h2>
+      <div class="summary-row"><span class="summary-label">Dogs</span><span class="summary-val">Bella & Max</span></div>
+      <div class="summary-row"><span class="summary-label">Date</span><span class="summary-val" id="sumDate">—</span></div>
+      <div class="summary-row"><span class="summary-label">Time</span><span class="summary-val" id="sumTime">—</span></div>
+      <div class="summary-row"><span class="summary-label">Location</span><span class="summary-val" id="sumLoc">Riverside Dog Park</span></div>
+      <div class="summary-row"><span class="summary-label">Booking fee</span><span class="summary-val highlight">Free ✓</span></div>
+    </div>
+
+    <div class="book-cta">
+      <button class="btn btn-primary btn-lg" id="confirmBtn">Confirm Playdate via Wix Bookings →</button>
+      <p id="bookError" style="color:#ef4444;font-size:.82rem;margin-top:10px;display:none"></p>
+      <p>Both owners receive email + calendar invite instantly via Wix Bookings</p>
+    </div>
+  </div>
+</div>
+</Layout>
+
+<script>
+(function(){
+  // Calendar
+  var now = new Date(2026, 6, 1); // July 2026
+  var today = 11;
+  var selectedDate = null;
+
+  function renderCal(){
+    var grid = document.getElementById('calGrid');
+    var monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    document.getElementById('calMonth').textContent = monthNames[now.getMonth()] + ' ' + now.getFullYear();
+    // Remove existing day cells (keep headers)
+    var headers = Array.from(grid.querySelectorAll('.cal-day-name'));
+    grid.innerHTML = '';
+    headers.forEach(function(h){ grid.appendChild(h); });
+    var firstDay = new Date(now.getFullYear(), now.getMonth(), 1).getDay();
+    var daysInMonth = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
+    for(var i=0;i<firstDay;i++){var e=document.createElement('div');e.className='cal-day empty';e.textContent='';grid.appendChild(e);}
+    for(var d=1;d<=daysInMonth;d++){
+      var el=document.createElement('div');
+      el.className='cal-day';
+      el.textContent=d;
+      if(d<today && now.getMonth()===6) el.classList.add('past');
+      if(d===today && now.getMonth()===6) el.classList.add('today');
+      if(d===selectedDate) el.classList.add('selected');
+      el.dataset.day=d;
+      el.addEventListener('click',function(){
+        if(this.classList.contains('past')) return;
+        selectedDate=parseInt(this.dataset.day);
+        document.querySelectorAll('.cal-day').forEach(function(c){c.classList.remove('selected');});
+        this.classList.add('selected');
+        updateSummary();
+      });
+      grid.appendChild(el);
+    }
+  }
+  document.getElementById('prevMonth').addEventListener('click',function(){ now=new Date(now.getFullYear(),now.getMonth()-1,1); renderCal(); });
+  document.getElementById('nextMonth').addEventListener('click',function(){ now=new Date(now.getFullYear(),now.getMonth()+1,1); renderCal(); });
+  renderCal();
+
+  // Time slots
+  document.querySelectorAll('.slot:not(.taken)').forEach(function(slot){
+    slot.addEventListener('click',function(){
+      document.querySelectorAll('.slot').forEach(function(s){s.classList.remove('selected');});
+      this.classList.add('selected');
+      updateSummary();
+    });
+  });
+
+  // Location
+  document.querySelectorAll('.loc-item').forEach(function(loc){
+    loc.addEventListener('click',function(){
+      document.querySelectorAll('.loc-item').forEach(function(l){l.classList.remove('selected');});
+      this.classList.add('selected');
+      updateSummary();
+    });
+  });
+
+  function updateSummary(){
+    var monthNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var dateEl=document.getElementById('sumDate');
+    var timeEl=document.getElementById('sumTime');
+    var locEl=document.getElementById('sumLoc');
+    if(selectedDate) dateEl.textContent=monthNames[now.getMonth()]+' '+selectedDate+', '+now.getFullYear();
+    var selSlot=document.querySelector('.slot.selected');
+    if(selSlot) timeEl.textContent=selSlot.dataset.time;
+    var selLoc=document.querySelector('.loc-item.selected');
+    if(selLoc) locEl.textContent=selLoc.dataset.loc;
+  }
+  updateSummary();
+
+  document.getElementById('confirmBtn').addEventListener('click', async function() {
+    var btn = this;
+    var errEl = document.getElementById('bookError');
+    var slot = document.querySelector('.slot.selected');
+    var loc = document.querySelector('.loc-item.selected');
+    if(!selectedDate || !slot) {
+      errEl.textContent = 'Please pick a date and time slot.';
+      errEl.style.display = 'block';
+      return;
+    }
+    btn.textContent = 'Booking...';
+    btn.disabled = true;
+    errEl.style.display = 'none';
+    try {
+      var now = new Date();
+      var start = new Date(now.getFullYear(), now.getMonth(), selectedDate);
+      var timeParts = (slot.dataset.time || '10:00 AM').match(/(\d+):(\d+)\s*(AM|PM)/i);
+      if(timeParts) {
+        var h = parseInt(timeParts[1]) + (timeParts[3].toUpperCase()==='PM' && timeParts[1]!=='12' ? 12 : 0);
+        start.setHours(h, parseInt(timeParts[2]), 0, 0);
+      }
+      var end = new Date(start.getTime() + 60*60*1000);
+      var res = await fetch('/api/book', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          serviceId: window.__pawmatchServiceId || '',
+          startTime: start.toISOString(),
+          endTime: end.toISOString(),
+          contactDetails: { firstName: 'Dog', lastName: 'Owner' }
+        })
+      });
+      var data = await res.json();
+      if(data.error) throw new Error(data.error);
+      window.location = '/confirmed';
+    } catch(e) {
+      errEl.textContent = e.message || 'Booking failed — please try again.';
+      errEl.style.display = 'block';
+      btn.textContent = 'Confirm Playdate via Wix Bookings →';
+      btn.disabled = false;
+    }
+  });
+})();
+</script>
